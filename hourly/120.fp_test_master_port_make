@@ -2,8 +2,13 @@
 #
 # FreshPorts periodic script
 #
-# Verifies that make -V MASTER_PORT on sysutils/bacula-client gives
-# sysutils/bacula-server when run on the FreshPorts ports-HEAD tree.
+# Asks for test-master-port.sh to be run.  That checks that
+# make -V MASTER_PORT on sysutils/bacula15-client gives
+# sysutils/bacula15-server on the freshports jail's ports tree.
+#
+# It does not run the test itself: commit processing runs git checkout on
+# that tree, and a make run during a checkout can find files missing.  It
+# raises a flag instead, and job-waiting.pl runs the test between commits.
 #
 
 # If there is a global system configuration file, suck it in.
@@ -21,7 +26,7 @@ fp_freshports_user=${fp_freshports_user:-%%FP_USER_FRESHPORTS%%}
 case "$fp_test_master_port_make_enable" in
 	[Yy][Ee][Ss])
 	logger -p local3.notice -t FreshPorts "into $0"
-	echo "cd $fp_scripts_dir && /bin/sh ./test-master-port.sh" | su -l $fp_freshports_user || rc=3
+	echo "cd $fp_scripts_dir && /bin/sh ./helper_scripts/set_test_master_port_flag.sh" | su -l $fp_freshports_user || rc=3
 	;;
 
 	*)  rc=0;;
